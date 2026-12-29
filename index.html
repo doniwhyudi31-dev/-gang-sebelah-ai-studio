@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GANG SEBELAH AI STUDIO v0.6</title>
+<style>
+:root{--bg:#10151c;--panel:#1b2430;--panel2:#222e3c;--text:#edf3f8;--muted:#a9b7c6;--accent:#f6b84a;--green:#78d6a3;--line:#344252}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#111820,#10151c 55%,#1b2028);color:var(--text);font:15px/1.5 system-ui,Arial}
+header{padding:22px max(18px,calc((100% - 1150px)/2));border-bottom:1px solid var(--line);background:#151d26e8;position:sticky;top:0;z-index:5}
+.brand{display:flex;gap:12px;align-items:center}.logo{font-size:30px;background:#f6b84a;color:#17202a;border-radius:12px;padding:4px 10px;font-weight:900}.brand h1{font-size:20px;margin:0}.brand p{margin:2px 0;color:var(--muted);font-size:12px}
+main{max-width:1150px;margin:22px auto;padding:0 18px}.layout{display:grid;grid-template-columns:340px 1fr;gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}.panel h2{font-size:16px;margin:0 0 14px}.panel h3{font-size:14px;margin:0 0 8px}
+label{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px}input,select,textarea{width:100%;background:#111923;border:1px solid #3a4a5d;border-radius:9px;padding:10px;color:var(--text);font:inherit}textarea{min-height:70px;resize:vertical}
+button{border:0;border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer;background:var(--accent);color:#1c2229}button.secondary{background:#2b3949;color:var(--text);border:1px solid #415267}button.green{background:var(--green)}button:active{transform:translateY(1px)}.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
+.small{font-size:12px;color:var(--muted)}.notice{border:1px solid #70572b;background:#332919;color:#ffe2a3;padding:11px;border-radius:10px;font-size:12px}
+.agentgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.agent{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}.agent .emoji{font-size:25px}.agent b{display:block;font-size:13px}.agent span{font-size:11px;color:var(--muted)}
+.stage{border-left:3px solid var(--accent);padding:2px 0 2px 13px;margin:13px 0}.stage b{font-size:13px}.stage p{font-size:12px;color:var(--muted);margin:3px 0}
+.result{background:#111923;border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}.result h3{color:var(--accent)}.result textarea{min-height:100px}.scene{background:#202b38;border-radius:12px;padding:12px;margin:10px 0;border:1px solid #3a4a5d}.scenehead{display:flex;justify-content:space-between;gap:8px;align-items:center}.scenehead b{color:var(--green)}.scene textarea{min-height:120px}.scene .vo{min-height:60px}.badge{display:inline-block;border:1px solid #53667b;border-radius:99px;padding:2px 8px;font-size:11px;color:#c8d5e2}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.agentgrid{grid-template-columns:repeat(2,1fr)}header{position:static}}
+
+.refwrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.refcard{background:#111923;border:1px solid #3a4a5d;border-radius:11px;padding:10px}
+.refcard b{font-size:12px;display:block;margin-bottom:6px}
+.refcard img{width:100%;height:130px;object-fit:contain;background:#0b1016;border-radius:8px;display:none;margin:5px 0}
+.refcard input{font-size:11px;padding:7px}
+.refcard .remove{margin-top:6px;padding:6px 9px;font-size:11px}
+.refstatus{font-size:11px;color:var(--green);margin-top:4px}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">GS</div><div><h1>GANG SEBELAH AI STUDIO <span class="badge">v0.6</span></h1><p>Studio produksi animasi kampung • Bahasa Indonesia • format vertikal 9:16</p></div></div></header>
+<main>
+<div class="notice">⚠️ Versi ini menyediakan panel unggah referensi desain karakter (gambar dari pembuatan sebelumnya), penyusunan konsep, naskah, storyboard, prompt adegan, dan unduh paket produksi. Gemini untuk naskah/storyboard dapat disambungkan melalui backend lokal. Generator video, suara, dan ekspor MP4 masih belum tersambung. Hasil dibuat dengan template lokal—bukan generasi AI sungguhan.</div>
+<div class="layout" style="margin-top:18px">
+<aside>
+<section class="panel"><h2>🎬 Pengaturan episode</h2>
+<label>Ide / tema episode</label><textarea id="idea" placeholder="Contoh: Bagus jual pentol dengan aturan absurd, tapi tetap masuk akal...">Bagus membuat aturan aneh saat jualan pentol di gang, lalu warga menemukan alasan yang masuk akal.</textarea>
+<label>Tokoh utama (pilih rotasi)</label><select id="lead"><option>Bagus</option><option>Rara</option><option>Pak RT</option><option>Budi</option><option>Bu Siti</option><option>Bang Udin</option><option>Andi</option><option>Slamet</option><option>Sukri</option><option>Dewi</option><option>Cak Ali</option><option>Mas Febri</option><option>Ambon</option><option>Doni</option></select>
+<label>Durasi</label><select id="duration"><option value="30">30 detik</option><option value="45" selected>45 detik</option><option value="55">55 detik</option></select>
+<label>Jumlah adegan</label><select id="count"><option>6</option><option selected>8</option><option>10</option></select>
+<label>Nuansa komedi</label><select id="tone"><option>Absurd tapi masuk akal</option><option>Komedi salah paham</option><option>Komedi keseharian warga</option><option>Plot twist ringan</option></select>
+<label>Lokasi utama</label><select id="location"><option>Gang kampung Indonesia</option><option>Warung pentol pinggir gang</option><option>Pos ronda</option><option>Balai RT</option><option>Lapangan kampung</option><option>Rumah warga</option></select>
+<div class="row" style="margin-top:16px"><button id="generate">✨ Susun episode</button><button class="secondary" id="random">🎲 Ide acak</button></div></section>
+<section class="panel"><h2>👥 Tim agen produksi</h2><div class="agentgrid">
+<div class="agent"><div class="emoji">💡</div><b>Rara</b><span>Kepala ide kreatif</span></div><div class="agent"><div class="emoji">✍️</div><b>Doni</b><span>Penulis naskah</span></div><div class="agent"><div class="emoji">🧩</div><b>Andi</b><span>Storyboard</span></div><div class="agent"><div class="emoji">🎨</div><b>Dewi</b><span>Prompt visual</span></div><div class="agent"><div class="emoji">🎞️</div><b>Bagus</b><span>Animator 3D</span></div><div class="agent"><div class="emoji">🎙️</div><b>Bang Udin</b><span>Pengisi suara</span></div><div class="agent"><div class="emoji">✂️</div><b>Mas Febri</b><span>Editor</span></div><div class="agent"><div class="emoji">🛡️</div><b>Cak Ali</b><span>Penjaga kontinuitas</span></div>
+</div><p class="small" style="margin-top:12px">Tokoh resmi: Doni, Pak RT, Budi, Bu Siti, Bang Udin, Rara, Andi, Slamet, Sukri, Dewi, Cak Ali, Mas Febri, Ambon, Bagus. Peran episode dapat berganti; Doni tidak otomatis menjadi pusat cerita.</p></section>
+</aside>
+<section>
+<section class="panel"><h2>🏭 Alur kerja produksi</h2>
+<div class="stage"><b>01 — Rara: Ide & hook</b><p>Membentuk premis menarik dan pembuka yang membuat penonton penasaran.</p></div>
+<div class="stage"><b>02 — Doni: Naskah</b><p>Dialog pendek, bahasa Indonesia sehari-hari, punchline dan penutup.</p></div>
+<div class="stage"><b>03 — Andi: Storyboard</b><p>Membagi cerita ke adegan sekitar 4–6 detik.</p></div>
+<div class="stage"><b>04 — Dewi + Bagus: Visual</b><p>Prompt 3D kartun sinematik, gerak halus, lingkungan kampung detail, konsistensi tokoh.</p></div>
+<div class="stage"><b>05 — Bang Udin + Mas Febri: Audio & edit</b><p>VO, tempo, transisi, dan paket produksi. Belum melakukan render MP4 di versi ini.</p></div></section>
+<section class="panel" id="output"><h2>📦 Hasil episode</h2><p class="small">Tekan “Susun episode” untuk membuat naskah dan storyboard.</p></section>
+</section></div></main><footer>GANG SEBELAH AI STUDIO • Prototipe lokal v0.6 • Simpan file ini dan buka melalui browser.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const ideas=[
+"Pak RT mengadakan rapat darurat karena sandal di pos ronda selalu tertukar, ternyata semua warga memakai sandal model yang sama.",
+"Bagus memberi diskon pentol berdasarkan tebak-tebakan, tetapi warga malah membuat antrean seperti lomba.",
+"Bang Udin memasang alarm ronda terlalu canggih sampai warga bingung menentukan siapa yang harus bangun.",
+"Bu Siti menyebarkan kabar bahwa gang akan kedatangan tamu penting, lalu semua warga salah menafsirkan tugas persiapan.",
+"Ambon mengklaim menemukan jalan pintas ke warung, tetapi jalurnya justru melewati tiga rumah dan kembali ke titik awal."
+];
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+const roster=["Doni","Pak RT","Budi","Bu Siti","Bang Udin","Rara","Andi","Slamet","Sukri","Dewi","Cak Ali","Mas Febri","Ambon","Bagus"];
+const refs={};
+function buildRefCards(){
+ const host=$("charRefs");
+ host.innerHTML=roster.map((name,i)=>`<div class="refcard"><b>${name}</b><img id="refimg${i}"><input id="refupload${i}" type="file" accept="image/*"><div class="refstatus" id="refstatus${i}">Belum diunggah</div><button class="secondary remove" id="refremove${i}">Hapus</button></div>`).join("");
+ roster.forEach((name,i)=>{
+  $("refupload"+i).addEventListener("change",e=>loadImage(e.target.files[0],"refimg"+i,"refstatus"+i,name));
+  $("refremove"+i).addEventListener("click",()=>{ $("refimg"+i).src="";$("refimg"+i).style.display="none";$("refstatus"+i).textContent="Belum diunggah";refs[name]="";});
+ });
+}
+function loadImage(file,imgId,statusId,name){
+ if(!file)return;const reader=new FileReader();
+ reader.onload=()=>{const img=$(imgId);img.src=reader.result;img.style.display="block";$(statusId).textContent="Referensi aktif: "+file.name; if(name)refs[name]=file.name;};
+ reader.readAsDataURL(file);
+}
+buildRefCards();
+$("mainRefUpload").addEventListener("change",e=>loadImage(e.target.files[0],"mainRefPreview","mainRefStatus","__main__"));
+$("removeMainRef").addEventListener("click",()=>{$("mainRefPreview").src="";$("mainRefPreview").style.display="none";$("mainRefStatus").textContent="Belum ada gambar referensi utama";refs.__main__="";});
+
+function make(){
+let idea=$("idea").value.trim()||ideas[0],lead=$("lead").value,dur=+$("duration").value,n=+$("count").value,tone=$("tone").value,loc=$("location").value;
+let others=["Pak RT","Budi","Bu Siti","Bang Udin","Rara","Andi","Slamet","Sukri","Dewi","Cak Ali","Mas Febri","Ambon","Doni","Bagus"].filter(x=>x!==lead);
+let partner=others[Math.floor(Math.random()*others.length)];
+let hook=`“${lead} punya ide yang katanya bisa menyelesaikan masalah gang… tapi warga malah curiga.”`;
+let beats=[
+`Pembuka: ${lead} muncul di ${loc} membawa pengumuman yang bikin warga penasaran.`,
+`${lead} menjelaskan ide: ${idea}`,
+`${partner} menanggapi dengan pertanyaan sederhana yang justru membuat situasi makin lucu.`,
+`Warga mencoba aturan itu; muncul kekacauan kecil yang tetap masuk akal.`,
+`${lead} membela idenya dengan alasan yang terdengar meyakinkan.`,
+`${partner} menemukan detail yang selama ini terlewat.`,
+`Semua menyadari masalah sebenarnya jauh lebih sederhana.`,
+`Punchline: ${lead} tetap mengklaim idenya berhasil, lalu warga memberi komentar penutup.`
+];
+let sceneCount=n, sec=Math.max(4,Math.floor(dur/n)),arr=[];
+for(let i=0;i<n;i++){
+let beat=beats[i%beats.length],who=i%2===0?lead:partner;
+let vo=i===0?hook:i===n-1?`${partner}: “Jadi ini solusi atau malah bikin masalah baru?”\n${lead}: “Yang penting sekarang gang punya cerita!”`:beat;
+let visual=`Animasi 3D kartun sinematik bergaya film komedi keluarga, ${loc} di lingkungan kampung Indonesia dengan rumah dan detail gang yang kaya, palet warna hangat, pencahayaan sore lembut, ekspresi wajah karakter yang ekspresif. ${who} melakukan aksi sesuai adegan: ${beat} Gerakan tubuh dan gestur natural serta halus, kamera sinematik bergerak perlahan (dolly/pan), komposisi vertikal 9:16. WAJIB gunakan desain karakter persis dari gambar referensi karakter yang sudah dibuat dan diunggah pada panel referensi: jangan mendesain ulang atau mengubah wajah, rambut, pakaian, warna, bentuk tubuh, proporsi, ciri khas, maupun identitas. Hanya ubah pose, ekspresi, dan gerakan sesuai adegan. Jika referensi gambar tidak ikut terpasang saat prompt dimasukkan ke generator video, lampirkan kembali gambar referensi karakter yang sesuai. Tidak ada teks overlay, tidak ada watermark.`;
+arr.push({beat,who,vo,visual,sec});
+}
+let fullvo=arr.map((s,i)=>`Adegan ${i+1}: ${s.vo}`).join("\n\n");
+let story=`JUDUL: ${lead} dan Ide yang Bikin Gang Heboh\nTEMA: ${tone}\nHOOK: ${hook}\nPREMIS: ${idea}\nTOKOH UTAMA: ${lead}\nTOKOH PENDUKUNG: ${partner}\nDURASI TARGET: ${dur} detik\n\nVOICE OVER / DIALOG:\n${fullvo}`;
+let out=`<div class="result"><h3>🎯 Konsep episode</h3><p><b>Judul:</b> ${esc(lead)} dan Ide yang Bikin Gang Heboh</p><p><b>Hook:</b> ${esc(hook)}</p><p><b>Premis:</b> ${esc(idea)}</p><p><span class="badge">Tokoh utama: ${esc(lead)}</span> <span class="badge">Pendukung: ${esc(partner)}</span> <span class="badge">${dur} detik</span></p><label>Naskah gabungan — bisa diedit</label><textarea id="script">${esc(story)}</textarea><button class="secondary" onclick="copyText('script')">Salin naskah</button></div><div class="result"><h3>🎥 Storyboard & prompt per adegan</h3><p class="small">Setiap adegan dipisah agar mudah disalin ke generator video.</p>`;
+arr.forEach((s,i)=>{out+=`<div class="scene"><div class="scenehead"><b>ADEGAN ${i+1} • ${s.sec} detik</b><span class="badge">${esc(s.who)}</span></div><p>${esc(s.beat)}</p><label>Dialog / VO</label><textarea class="vo" id="vo${i}">${esc(s.vo)}</textarea><label>Prompt visual (Bahasa Indonesia)</label><textarea id="prompt${i}">${esc(s.visual)}</textarea><div class="row"><button class="secondary" onclick="copyText('prompt${i}')">Salin prompt</button><button class="secondary" onclick="copyText('vo${i}')">Salin VO</button></div></div>`});
+out+=`</div><div class="row"><button class="green" id="download">⬇ Unduh paket produksi (.txt)</button><button class="secondary" onclick="copyAll()">Salin seluruh paket</button><button class="green" id="geminiGenerate">🤖 Buat dengan Gemini (API)</button></div><p id="geminiStatus" class="small"></p><div id="geminiResult" class="result" style="display:none"><h3>Hasil Gemini</h3><textarea id="geminiText" style="min-height:300px"></textarea><button class="secondary" onclick="copyText('geminiText')">Salin hasil AI</button><button class="secondary" id="downloadGemini">Unduh hasil AI (.txt)</button></div>`;
+$("output").innerHTML='<h2>📦 Hasil episode</h2>'+out;
+$("download").onclick=()=>downloadPack(lead,idea,story,arr);
+$("geminiGenerate").onclick=async()=>{
+ const status=$("geminiStatus");status.textContent="Menghubungi backend Gemini…";
+ $("geminiGenerate").disabled=true;
+ try{
+  const response=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idea,lead,duration:dur,count:n,tone,location:loc,partner,characterReferenceNames:Object.entries(refs).filter(([k,v])=>v).map(([k,v])=>k+": "+v)})});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Permintaan gagal");
+  $("geminiText").value=data.text;$("geminiResult").style.display="block";status.textContent="Selesai. Gemini menghasilkan naskah dan storyboard.";
+  $("downloadGemini").onclick=()=>{const blob=new Blob([data.text],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="gang_sebelah_naskah_gemini.txt";a.click();URL.revokeObjectURL(url)};
+ }catch(err){status.textContent="Gagal: "+err.message+" — pastikan server berjalan dan GEMINI_API_KEY sudah diatur."}
+ finally{$("geminiGenerate").disabled=false}
+};
+}
+async function copyText(id){let el=$(id);el.select();try{await navigator.clipboard.writeText(el.value)}catch(e){document.execCommand("copy")} }
+function copyAll(){let all=$("script").value+"\n\n"+[...document.querySelectorAll(".scene")].map((x,i)=>`ADEGAN ${i+1}\nVO:\n${$("vo"+i).value}\nPROMPT:\n${$("prompt"+i).value}`).join("\n\n");let ta=document.createElement("textarea");ta.value=all;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}
+function downloadPack(lead,idea,story,arr){let refnote="\n\nREFERENSI GAMBAR YANG DIUNGGAH (lampirkan ke generator video):\n"+Object.entries(refs).filter(([k,v])=>v).map(([k,v])=>k+": "+v).join("\n")+"\nGunakan gambar referensi sebagai acuan exact; jangan redesign karakter.\n";let text=story+refnote+"\n\n"+arr.map((s,i)=>`ADEGAN ${i+1} (${s.sec} detik)\n${s.beat}\nVO:\n${s.vo}\nPROMPT VISUAL:\n${s.visual}`).join("\n\n");let blob=new Blob([text],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="gang_sebelah_paket_episode.txt";a.click();URL.revokeObjectURL(url)}
+$("generate").onclick=make;$("random").onclick=()=>{$("idea").value=ideas[Math.floor(Math.random()*ideas.length)];$("lead").selectedIndex=Math.floor(Math.random()*$("lead").options.length);make()};
+</script></body></html>
